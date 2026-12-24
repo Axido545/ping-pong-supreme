@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ping Pong Suprême</title>
+<meta name="claude:search" content="Jeu vidéo de ping-pong en 3D, en français, jouable à la souris, au doigt ou au clavier. On joue des tournois à élimination directe contre des personnages rigolos, on gagne des coffres et on débloque des skins de raquette avec des super coups. Table tennis game, tournament bracket, loot chests, paddle skins.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--blue:#0a55b5;--deep:#073a80;--ink:#04214b;--red:#e3243b;--ball:#ffb020;--white:#fff;
+--commun:#7fa3c9;--rare:#22b8a6;--epique:#c04be0;--legendaire:#ffb020;--diamant:#8fe9ff;--ultime:#ffd23a;--pass:#ff8a4c;--champion:#e3243b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--blue);color:var(--white);font:500 16px/1.45 Outfit,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,5vw,38px)}h3{font-size:19px}p{margin:0}
+[hidden]{display:none!important}
+button{font:800 17px/1.2 Outfit,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--white);border:0;border-radius:14px;padding:13px 20px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 #03183855;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #03183855}
+button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button.main{background:var(--red);color:#fff}button.dark{background:var(--deep);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.screen{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--blue);padding:16px max(16px,4vw) 40px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.top h2{flex:1 1 200px}
+.coin{display:inline-flex;vertical-align:middle;align-items:center;gap:7px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.coin::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--ball);border:4px solid #d98200;flex:none}
+/* accueil : la table vue de dessus */
+#home{padding:0;overflow:hidden auto}
+#home .table{min-height:100%;border:clamp(8px,1.6vw,16px) solid #fff;background:linear-gradient(#fff,#fff) 50% 0/6px 100% no-repeat,linear-gradient(120deg,#0c62cf,#08489b);display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative}
+#home .side{padding:clamp(18px,4vw,56px);display:grid;gap:14px;justify-items:start}
+#home h1{font-size:clamp(38px,6.6vw,84px);text-shadow:0 5px 0 var(--ink)}
+#home .menu{display:grid;gap:12px;width:min(100%,330px)}#home .menu button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#home .menu .main{font-size:22px;padding:18px 20px}
+.count{background:var(--red);color:#fff;border-radius:20px;padding:2px 10px;font-size:15px}
+#homeArt{width:100%;display:grid;place-items:center;gap:6px;text-align:center;padding:20px}
+#homeArt img{width:min(74%,46vh,420px);transform:rotate(18deg);display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* coupes, tableau */
+.cups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.cup{border-radius:18px;overflow:hidden;background:var(--deep);display:grid;grid-template-rows:auto 1fr}
+.cup img{width:100%;height:130px;object-fit:cover;display:block}.cup.lock img{filter:grayscale(1) brightness(.5)}
+.cup div{padding:14px;display:grid;gap:8px;align-content:start}
+.tour{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.brk{display:flex;gap:8px;background:var(--deep);border-radius:18px;padding:12px;height:640px}
+.brk ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-around;flex:1}
+.brk ol:first-child{flex:2.6}
+.brk li{display:flex;align-items:center;justify-content:flex-start;gap:7px;height:36px;font-weight:700;font-size:15px;line-height:1.05;border-radius:9px}
+.brk ol+ol li{justify-content:center}.brk li img{width:34px;height:34px;flex:none;border-radius:9px;background:#2b7be0}
+.brk li.out{opacity:.35}.brk li.me{background:var(--red)}.brk li.me img{background:none}.brk li i{width:30px;height:30px;border-radius:9px;border:2px dashed #ffffff44}
+.next{background:#fff;color:var(--ink);border-radius:18px;padding:20px;display:grid;gap:10px;justify-items:center;text-align:center}
+.next img{width:150px;height:150px;border-radius:18px;background:var(--ball)}.next button{width:100%}
+/* coffres, skins */
+.chests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.chest{background:var(--deep);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center;align-content:start}
+.chest svg{width:min(100%,170px);height:auto}.chest button{width:100%}
+.odds{width:100%;display:grid;gap:3px;font-size:14px;text-align:left}.odds span{display:flex;justify-content:space-between}.odds b{font-weight:700}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.skin{border-radius:16px;padding:12px 8px;background:var(--deep);color:#fff;display:grid;justify-items:center;align-content:start;gap:4px;font-size:15px;line-height:1.2}
+.skin img{width:104px;height:104px;object-fit:contain}.skin small{font-size:13px;font-weight:500}
+.skin.no img{filter:brightness(0) opacity(.45)}.skin.eq{background:#fff;color:var(--ink)}
+.tag{border-radius:20px;padding:2px 10px;font-size:13px;font-weight:800;color:var(--ink)}.tag.champion{color:#fff}
+/* match */
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#score{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;background:var(--ink);border-radius:14px;overflow:hidden;align-items:stretch;max-width:calc(100% - 130px)}
+#score span{padding:8px 12px;font-weight:700;font-size:14px;line-height:1.1;display:flex;align-items:center;width:112px}#score span:last-child{justify-content:flex-end;text-align:right}
+#score b{font:400 28px/1 "Bowlby One",Impact,sans-serif;padding:10px 0;width:52px;text-align:center;background:var(--red)}#score b+b{background:#fff;color:var(--ink)}
+#info{position:absolute;top:72px;width:100%;text-align:center;font-weight:700;text-shadow:0 2px 4px #000a}
+#msg{position:absolute;top:max(13%,98px);width:100%;text-align:center;font-size:clamp(28px,5vw,50px);text-shadow:0 4px 0 var(--ink);padding:0 12px}
+#msg.pop{animation:pop .3s}@keyframes pop{from{transform:scale(.5);opacity:0}}
+#pauseB{position:absolute;top:10px;right:10px;width:50px;padding:0}
+#superB{position:absolute;right:16px;bottom:20px;width:104px;height:104px;border-radius:50%;padding:6px;font-size:15px;background:var(--deep);color:#fff;overflow:hidden;border:4px solid #fff}
+#superB i{position:absolute;inset:auto 0 0 0;height:0;background:#2b7be0}#superB em{position:relative;font-style:normal}
+#superB.full{background:var(--ball);color:var(--ink)}#superB.full i{display:none}#superB.armed{background:var(--red);color:#fff}
+.modal{position:fixed;inset:0;background:#04214be6;display:grid;place-items:center;padding:16px;overflow:auto}
+.box{background:var(--blue);border:6px solid #fff;border-radius:20px;padding:24px;width:min(100%,460px);display:grid;gap:14px;text-align:center;justify-items:center}
+.box .row{justify-content:center}.box ul{text-align:left;margin:0;padding-left:20px;display:grid;gap:6px}
+#open .box{border:0;background:none;width:min(100%,520px)}#open svg{width:min(76vw,300px);cursor:pointer}
+#open img{width:min(60vw,260px);height:min(60vw,260px);object-fit:contain}
+.reveal{border-radius:50%;padding:22px;animation:pop .35s}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-4deg)}}
+#allList{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}#allList img{width:70px;height:70px}
+#allList div{border-radius:12px;padding:6px;font-size:13px;font-weight:700;color:var(--ink)}
+.tw{animation:tw 1.8s infinite;transform-origin:center;transform-box:fill-box}.tw.b{animation-delay:.6s}.tw.c{animation-delay:1.2s}@keyframes tw{50%{opacity:.1;transform:scale(.4)}}
+.netherite{grid-column:1/-1;order:-1;background:#1d1a20;border:3px solid var(--ultime);grid-template-columns:170px minmax(0,1fr) 1fr;column-gap:20px;align-items:center;align-content:center}.netherite svg{grid-row:1/4}.netherite h3{grid-column:2/4;justify-self:start;font-size:24px;color:var(--ultime)}.netherite .odds{grid-column:2/4}.reveal[style*=ultime]{box-shadow:0 0 0 14px #ffd23a55,0 0 0 32px #ffd23a2e}
+#passTop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}.phero{background:var(--red);border-radius:18px;padding:16px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}.phero img{width:100%;transform:rotate(14deg)}.phero>div{display:grid;gap:10px}
+.bar{position:relative;height:26px;border-radius:13px;background:#04214b;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:#1f9e6b}.bar b{position:relative;display:block;text-align:center;font-size:14px;line-height:26px}
+.quests{display:grid;gap:8px}.quests>div{background:var(--deep);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:15px}.quests .bar{grid-column:1/3;height:20px}.quests .bar b{line-height:20px;font-size:13px}
+.tok{font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.tok::before{content:"";width:16px;height:16px;background:var(--pass);border:3px solid #fff;border-radius:4px;transform:rotate(45deg) scale(.85);flex:none}
+.trh{display:flex;gap:8px;align-items:center;margin:16px 0 8px}.trh p{flex:1}.trh button{font-size:24px;padding:0;width:48px}
+#track{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;padding-bottom:10px;scroll-snap-type:x proximity}.pc{flex:0 0 118px;display:grid;grid-template-rows:142px 30px 142px;gap:6px;scroll-snap-align:start}
+.pc em{font:400 16px/30px "Bowlby One",Impact,sans-serif;text-align:center;background:var(--ink);border-radius:9px}.pc.on em{background:#1f9e6b}
+.pz{padding:8px 6px;font-size:13px;line-height:1.15;display:grid;grid-template-rows:68px 1fr 16px;justify-items:center;align-items:center;color:#fff;background:var(--deep);box-shadow:none;width:100%;text-align:center}.pz.p{background:#a3182c}.pz.star{border:3px solid var(--ball)}.pz:disabled{opacity:1}
+.pz svg{height:66px;width:auto;max-width:100%}.pz img{height:70px}.pz.ok{background:var(--ball);color:var(--ink)}.pz.got>:not(b){opacity:.35}.bigcoin{width:52px;height:52px;border-radius:50%;background:var(--ball);border:9px solid #d98200}.pz.ok .bigcoin{background:#fff3b0;border-color:#b86e00}
+@media(max-width:760px){#passTop{grid-template-columns:1fr}.phero{grid-template-columns:84px minmax(0,1fr)}}
+#codeF{display:grid;gap:12px;width:100%}#codeI{font:800 22px Outfit,sans-serif;text-align:center;color:var(--ink);background:#fff;border:0;border-radius:14px;padding:14px;width:100%;user-select:text;-webkit-user-select:text}#codeI:focus-visible{outline:4px solid var(--ball)}#codeMsg{min-height:1.5em;font-weight:800}
+@media(max-width:980px){.chests{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){#home .table{grid-template-columns:1fr;background:linear-gradient(120deg,#0c62cf,#08489b);align-content:center}
+#homeArt{order:-1;padding:14px 0 0}#homeArt img{width:min(46vw,24vh)}#home .side{justify-items:center;text-align:center;padding-top:0}
+.tour{grid-template-columns:1fr}.next{order:-1}.chests{gap:10px}.chest{padding:12px 10px}.chest svg{width:100px}.chest button{padding:10px 6px;font-size:15px}.netherite{grid-template-columns:100px minmax(0,1fr)}.netherite svg{grid-row:1/5}.netherite h3{font-size:19px;text-align:left}.netherite h3,.netherite .odds{grid-column:2}
+#score span{width:auto;max-width:84px;padding:6px 8px;font-size:13px}#score b{width:42px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div id="score"><span id="nP">Toi</span><b id="sP">0</b><b id="sO">0</b><span id="nO"></span></div>
+  <div id="info"></div>
+  <div id="msg" class="big" aria-live="polite"></div>
+  <button id="pauseB" aria-label="Pause">II</button>
+  <button id="superB"><i></i><em>Super</em></button>
+</div>
+
+<section id="home" class="screen"><div class="table">
+  <div class="side">
+    <h1>Ping Pong Suprême</h1>
+    <div class="menu">
+      <button class="main" data-go="cups">Tournoi</button>
+      <button id="quick">Match rapide</button>
+      <button data-go="pass">Pass <span class="count" id="nbP"></span></button>
+      <button data-go="chests">Coffres <span class="count" id="nbC"></span></button>
+      <button data-go="skins">Mes raquettes <span id="nbS"></span></button>
+    </div>
+    <div class="row"><span class="coin" data-coins></span><button class="dark" id="helpB">Comment jouer</button><button class="dark" id="codeB">Codes</button><button class="dark" id="mute"></button></div>
+  </div>
+  <div id="homeArt"></div>
+</div></section>
+
+<section id="cups" class="screen" hidden><div class="wrap">
+  <div class="top"><button class="dark" data-go="home">Retour</button><h2>Choisis ta coupe</h2><span class="coin" data-coins></span></div>
+  <div class="cups" id="cupList"></div></div></section>
+
+<section id="tour" class="screen" hidden><div class="wrap">
+  <div class="top"><button class="dark" data-go="home">Retour</button><h2 id="tourT"></h2><button class="dark" id="dropT">Abandonner</button></div>
+  <div class="tour"><div class="brk" id="brk"></div><div class="next" id="next"></div></div></div></section>
+
+<section id="chests" class="screen" hidden><div class="wrap">
+  <div class="top"><button class="dark" data-go="home">Retour</button><h2>Coffres</h2><button id="openAll">Tout ouvrir</button><span class="coin" data-coins></span></div>
+  <div class="chests" id="chestList"></div>
+  <p style="margin-top:18px">Chaque coffre contient des pièces et une raquette. Une raquette que tu as déjà se change en pièces. <span id="pity"></span></p></div></section>
+
+<section id="pass" class="screen" hidden><div class="wrap">
+  <div class="top"><button class="dark" data-go="home">Retour</button><h2>Pass Suprême</h2><span class="coin" data-coins></span></div>
+  <div id="passTop"></div>
+  <div class="trh"><p><b>En haut : Pass Plus. En bas : gratuit.</b></p><button class="dark" id="trL" aria-label="Cases précédentes">‹</button><button class="dark" id="trR" aria-label="Cases suivantes">›</button></div>
+  <div id="track" tabindex="0" aria-label="Cases du pass"></div></div></section>
+
+<section id="skins" class="screen" hidden><div class="wrap">
+  <div class="top"><button class="dark" data-go="home">Retour</button><h2>Mes raquettes</h2><span class="coin" data-coins></span></div>
+  <div class="skins" id="skinList"></div></div></section>
+
+<div id="pause" class="modal" hidden><div class="box"><h2>Pause</h2><button class="main" id="resume">Reprendre</button><button id="quit">Quitter le match</button><p>Si tu quittes, ce match est à rejouer.</p></div></div>
+<div id="help" class="modal" hidden><div class="box"><h2>Comment jouer</h2><ul>
+  <li>Bouge la souris ou ton doigt à gauche et à droite : la raquette frappe toute seule quand elle touche la balle.</li>
+  <li>Bouge vite sur le côté pendant la frappe pour viser dans un coin.</li>
+  <li>Fais un geste rapide vers le haut pendant la frappe pour smasher.</li>
+  <li>Frappe au centre de la raquette : la jauge Super monte plus vite.</li>
+  <li>Jauge pleine : touche le bouton Super, ou Espace. Chaque raquette a son propre pouvoir.</li>
+  <li>Clavier : flèches gauche et droite, flèche du haut pour smasher, Espace pour servir.</li></ul>
+  <button class="main" id="helpOk">J’ai compris</button></div></div>
+<div id="codes" class="modal" hidden><div class="box"><h2>Code secret</h2><form id="codeF"><input id="codeI" aria-label="Ton code" placeholder="Écris ton code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30"><button class="main">Valider</button></form><p id="codeMsg" aria-live="polite"></p><button class="dark" id="codeX">Fermer</button></div></div>
+<div id="result" class="modal" hidden><div class="box" id="resBox"></div></div>
+<div id="open" class="modal" hidden><div class="box" id="openBox"></div></div>
+<script src="data.js"></script>
+<script src="match.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
