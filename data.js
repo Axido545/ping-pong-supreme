@@ -85,7 +85,7 @@ for(let i=1;i<=PASS.n;i++){
 }
 const QUESTS=[{t:'win',m:2,x:80,d:'Gagne 2 matchs'},{t:'pts',m:15,x:60,d:'Marque 15 points'},{t:'perf',m:10,x:60,d:'Fais 10 frappes parfaites'},{t:'sup',m:3,x:60,d:'Lance 3 super coups'},{t:'rally',m:10,x:80,max:1,d:'Réussis un échange de 10 coups'},{t:'open',m:3,x:50,d:'Ouvre 3 coffres'},{t:'tour',m:2,x:100,d:'Gagne 2 matchs de tournoi'}];
 // codes secrets : une seule fois par appareil
-const CODES={pass:{pass:1,t:'pass terminé, avec le Pass Plus'},merci:{inf:1,t:'argent infini'},ultime:{chests:{netherite:100000000000},t:'100 milliards de coffres en netherite'},aylan:{coins:100000000000000,t:'100 000 000 000 000 pièces'},tennis:{coins:100000000,t:'100 000 000 pièces'},kahil:{chests:{diamant:100},t:'100 coffres en diamant'}};
+const CODES={roi:{skins:1,t:'toutes les raquettes du jeu'},pass:{pass:1,t:'pass terminé, avec le Pass Plus'},merci:{inf:1,t:'argent infini'},ultime:{chests:{netherite:100000000000},t:'100 milliards de coffres en netherite'},aylan:{coins:100000000000000,t:'100 000 000 000 000 pièces'},tennis:{coins:100000000,t:'100 000 000 pièces'},kahil:{chests:{diamant:100},t:'100 coffres en diamant'}};
 
 const paddleCache={};
 function paddle(id){ // image 320x320, manche vers le bas ; plateau centré en (160,124), rayon 100

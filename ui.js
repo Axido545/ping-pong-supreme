@@ -146,5 +146,5 @@ $('trL').onclick=()=>$('track').scrollLeft-=$('track').clientWidth*.8;$('trR').o
 $('codeB').onclick=()=>{$('codes').hidden=false;$('codeMsg').textContent='';$('codeI').value='';$('codeI').focus()};$('codeX').onclick=()=>$('codes').hidden=true;
 $('codeF').onsubmit=e=>{e.preventDefault();const k=$('codeI').value.trim().toLowerCase(),c=Object.hasOwn(CODES,k)&&CODES[k],m=$('codeMsg');
   if(!c){m.textContent='Ce code n’existe pas.';SFX.lose();return}if(S.codes[k]){m.textContent='Tu as déjà utilisé ce code.';SFX.lose();return}
-  S.codes[k]=1;S.coins+=c.coins||0;if(c.inf)S.inf=1;if(c.pass){S.pass.xp=Math.max(S.pass.xp,PASS.n*PASS.step);S.pass.plus=1}for(const x in c.chests)S.chests[x]+=c.chests[x];m.textContent=`Bravo ! ${c.pass||c.inf?"Tu as : ":"+"}${c.t}`;$('codeI').value='';SFX.fanfare();sync()};
+  S.codes[k]=1;S.coins+=c.coins||0;if(c.inf)S.inf=1;if(c.skins)Object.keys(SKINS).forEach(k=>S.skins[k]=1);if(c.pass){S.pass.xp=Math.max(S.pass.xp,PASS.n*PASS.step);S.pass.plus=1}for(const x in c.chests)S.chests[x]+=c.chests[x];m.textContent=`Bravo ! ${c.pass||c.inf||c.skins?"Tu as : ":"+"}${c.t}`;$('codeI').value='';SFX.fanfare();sync()};
 resize();go('home');if(!S.help)$('help').hidden=false;
