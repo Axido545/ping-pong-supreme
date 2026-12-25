@@ -85,6 +85,7 @@ button:disabled{opacity:.5;cursor:default}
 .tw{animation:tw 1.8s infinite;transform-origin:center;transform-box:fill-box}.tw.b{animation-delay:.6s}.tw.c{animation-delay:1.2s}@keyframes tw{50%{opacity:.1;transform:scale(.4)}}
 .netherite{grid-column:1/-1;order:-1;background:#1d1a20;border:3px solid var(--ultime);grid-template-columns:170px minmax(0,1fr) 1fr;column-gap:20px;align-items:center;align-content:center}.netherite svg{grid-row:1/4}.netherite h3{grid-column:2/4;justify-self:start;font-size:24px;color:var(--ultime)}.netherite .odds{grid-column:2/4}.reveal[style*=ultime]{box-shadow:0 0 0 14px #ffd23a55,0 0 0 32px #ffd23a2e}
 #passTop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}.phero{background:var(--red);border-radius:18px;padding:16px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}.phero img{width:100%;transform:rotate(14deg)}.phero>div{display:grid;gap:10px}
+.s2 .phero{background:#0a6f7a}.s2 .pz.p{background:#0b5f6b}.s2 .pz.ok{background:var(--ball)}#seasons{margin-bottom:14px}
 .bar{position:relative;height:26px;border-radius:13px;background:#04214b;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:#1f9e6b}.bar b{position:relative;display:block;text-align:center;font-size:14px;line-height:26px}
 .quests{display:grid;gap:8px}.quests>div{background:var(--deep);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:15px}.quests .bar{grid-column:1/3;height:20px}.quests .bar b{line-height:20px;font-size:13px}
 .tok{font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.tok::before{content:"";width:16px;height:16px;background:var(--pass);border:3px solid #fff;border-radius:4px;transform:rotate(45deg) scale(.85);flex:none}
@@ -144,6 +145,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <section id="pass" class="screen" hidden><div class="wrap">
   <div class="top"><button class="dark" data-go="home">Retour</button><h2>Pass Suprême</h2><span class="coin" data-coins></span></div>
+  <div id="seasons" class="row"></div>
   <div id="passTop"></div>
   <div class="trh"><p><b>En haut : Pass Plus. En bas : gratuit.</b></p><button class="dark" id="trL" aria-label="Cases précédentes">‹</button><button class="dark" id="trR" aria-label="Cases suivantes">›</button></div>
   <div id="track" tabindex="0" aria-label="Cases du pass"></div></div></section>

@@ -117,8 +117,8 @@ function aiThink(extra=0,k=1){ai.wait=cfg.react+extra;ai.spd=cfg.spd*k;ai.noise=
 function burst(x,y,z,cols,n,sp=1.6){for(let i=0;i<n&&G.parts.length<90;i++)G.parts.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(0,sp*1.5),vz:rnd(-sp,sp),l:rnd(.3,.7),r:rnd(.012,.03),c:pick(cols)})}
 function fx(p,s,cols){ // applique le super coup p joué par s
   b.fx=cols;G.shake=.35;SFX.sup();const r=s==='p'?ai:me,n=POWERS[p].n;say(n+' !');G.msgT=.9;burst(b.x,b.y,b.z,cols,26,2.4);
-  if(p==='ultime'){r.slow=1.3;if(s==='p')G.coins+=1000}if(p==='gel')r.slow=1.3;if(p==='fantome')b.ghost=true;if(p==='zigzag'||p==='diamant')b.zig=1;if(p==='or'&&s==='p')G.coins+=15;
-  return{T:{feu:.33,smash:.38,or:.38,gel:.46,zigzag:.5,fantome:.5,courbe:.56,diamant:.36,ultime:.33}[p]*(s==='o'?1.12:1),ax:p==='courbe'?pick([-4,4]):0};
+  if(p==='ultime'){r.slow=1.3;if(s==='p')G.coins+=1000}if(p==='tsunami')r.slow=.9;if(p==='gel')r.slow=1.3;if(p==='fantome')b.ghost=true;if(p==='zigzag'||p==='diamant')b.zig=1;if(p==='or'&&s==='p')G.coins+=15;
+  return{T:{feu:.33,smash:.38,or:.38,gel:.46,zigzag:.5,fantome:.5,courbe:.56,diamant:.36,ultime:.33,tsunami:.36}[p]*(s==='o'?1.12:1),ax:p==='courbe'?pick([-4,4]):p==='tsunami'?pick([-6,6]):0};
 }
 function resetFx(){b.ghost=false;b.zig=0;b.fx=null;b.x+=b.off||0;b.off=0;b.ht=0;b.serve=false;b.n=0}
 function hitP(d){

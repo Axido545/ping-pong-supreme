@@ -19,7 +19,7 @@ function sync(){
   capCoins();
   document.querySelectorAll('[data-coins]').forEach(e=>e.textContent=S.inf?'Infini':nf(S.coins));
   $('nbC').textContent=cf(totalC());$('nbC').hidden=!totalC();$('nbS').textContent=`${nbSkins()}/${Object.keys(SKINS).length}`;
-  const pc=claimable().length;$('nbP').textContent=pc;$('nbP').hidden=!pc;
+  const pc=allClaim();$('nbP').textContent=pc;$('nbP').hidden=!pc;
   $('mute').textContent=S.mute?'Son coupé':'Son activé';
   $('homeArt').innerHTML=`<img src="${paddle(S.eq).url()}" alt=""><h3>${SKINS[S.eq].n}</h3><p>${POWERS[SKINS[S.eq].p].n}</p>`;save();
 }
@@ -71,7 +71,7 @@ function ended(w,tour,c,opp){
     else btn='<button class="main" data-go="tour">Voir le tableau</button>';
   }else if(tour){if(T.retry){T.retry=false;btn='<button class="main" data-re="t">Prendre ma revanche</button>';txt+=' Tu as droit à une revanche.'}else{S.tour=null;txt+=' Tu es éliminé du tournoi.';btn='<button class="main" data-go="cups">Nouveau tournoi</button>'}}
   else btn=`<button class="main" data-re="q">${w?'Nouveau match':'Revanche'}</button>`;
-  const J=(w?60:20)+G.sp*5+(tour?15:0),Q=[];S.pass.xp+=J;[['win',+w],['pts',G.sp],['perf',G.perf],['sup',G.sups],['rally',G.best],['tour',+(w&&tour)]].forEach(q=>Q.push(...quest(...q)));
+  const J=(w?60:20)+G.sp*5+(tour?15:0),Q=[];addXp(J);[['win',+w],['pts',G.sp],['perf',G.perf],['sup',G.sups],['rally',G.best],['tour',+(w&&tour)],['clean',+(w&&G.so<=3)]].forEach(q=>Q.push(...quest(...q)));
   S.coins+=coins;ch.forEach(k=>S.chests[k]++);$('hud').hidden=true;go('home');
   $('resBox').innerHTML=`<h2>${title}</h2><img src="${art}" alt="" width="150" height="150"><p>${txt}</p><div class="row"><span class="coin">+${nf(coins)}</span><span class="tok">+${J} jetons</span>${ch.map(k=>`<span class="row" style="gap:6px"><span style="width:56px;display:block">${chestSVG(k)}</span><b>${CHESTS[k].n}</b></span>`).join('')}</div>${Q.length?`<p>Quête réussie : ${Q.map(q=>`${q.d.toLowerCase()} (+${q.x} jetons)`).join(', ')}</p>`:''}<div class="row">${btn}${ch.length?`<button data-op="${ch[0]}">Ouvrir le coffre</button>`:''}<button class="dark" data-go="home">Accueil</button></div>`;
   $('resBox').onclick=e=>{const d=e.target.dataset;if(d.re)play(d.re==='t',w?0:opp);if(d.op){$('result').hidden=true;go(tour&&S.tour?'tour':'chests');openChest(d.op)}if(d.go)$('result').hidden=true;if(d.eq){S.eq=d.eq;sync();e.target.textContent='Équipée !';e.target.disabled=true}};
@@ -110,29 +110,33 @@ $('openAll').onclick=()=>{let c=0,nb=0;const got={};for(const k in CHESTS){
   SFX.reveal(3);const R=Object.keys(RAR);$('open').hidden=false;$('openBox').innerHTML=`<h2>${nf(nb)} coffres ouverts</h2><span class="coin">+${nf(c)}</span>${!S.inf&&S.coins>=MAXC?'<p>Tu as atteint le maximum de pièces du jeu !</p>':''}<div id="allList">${Object.keys(got).sort((a,z)=>R.indexOf(SKINS[z].r)-R.indexOf(SKINS[a].r)).map(i=>`<div style="background:var(--${SKINS[i].r})"><img src="${paddle(i).url()}" alt=""><br>${SKINS[i].n}<br>${got[i].neu?'Nouvelle !':'x'+cf(got[i].n)}</div>`).join('')}</div><button class="main" id="okB">Super !</button>`;$('okB').onclick=closeOpen;sync()};
 
 // ---------- raquettes ----------
-function skinsUI(){$('skinList').innerHTML=Object.entries(SKINS).map(([i,s])=>{const h=S.skins[i];return`<button class="skin ${h?'':'no'} ${S.eq===i?'eq':''}" data-s="${i}" ${h?'':'disabled'} style="opacity:1"><img src="${paddle(i).url()}" alt=""><b>${s.n}</b><span class="tag ${s.r}" style="background:var(--${s.r})">${RAR[s.r]}</span><small>${S.eq===i?'Équipée':h?POWERS[s.p].n:s.cup!==undefined?'Gagne la '+CUPS[s.cup].n:s.r==='pass'?'Dans le Pass':s.r==='diamant'?'Dans le coffre en diamant':s.r==='ultime'?'Dans le coffre en netherite':'Dans les coffres'}</small></button>`}).join('')}
+function skinsUI(){$('skinList').innerHTML=Object.entries(SKINS).map(([i,s])=>{const h=S.skins[i];return`<button class="skin ${h?'':'no'} ${S.eq===i?'eq':''}" data-s="${i}" ${h?'':'disabled'} style="opacity:1"><img src="${paddle(i).url()}" alt=""><b>${s.n}</b><span class="tag ${s.r}" style="background:var(--${s.r})">${RAR[s.r]}</span><small>${S.eq===i?'Équipée':h?POWERS[s.p].n:s.cup!==undefined?'Gagne la '+CUPS[s.cup].n:s.r==='pass'?'Dans le Pass, saison '+(PASS2.free.concat(PASS2.plus).some(r=>r.s===i)?2:1):s.r==='diamant'?'Dans le coffre en diamant':s.r==='ultime'?'Dans le coffre en netherite':'Dans les coffres'}</small></button>`}).join('')}
 $('skinList').onclick=e=>{const c=e.target.closest('[data-s]');if(c){S.eq=c.dataset.s;SFX.hit(.5);const y=$('skins').scrollTop;skinsUI();sync();$('skins').scrollTop=y}};
 
 $('mute').onclick=()=>{S.mute=!S.mute;wake();sync()};$('helpB').onclick=()=>$('help').hidden=false;$('helpOk').onclick=()=>{$('help').hidden=true;S.help=true;save()};
 // ---------- pass ----------
+let sea=1; // saison affichée : 0 ou 1
+const PS=()=>PASSES[sea],SP=()=>sea?S.pass2:S.pass,addXp=x=>{S.pass.xp+=x;S.pass2.xp+=x}; // les jetons comptent pour les deux saisons
+const allClaim=()=>{const k=sea;let n=0;for(sea=0;sea<2;sea++)n+=claimable().length;sea=k;return n};
 function quest(t,v){const done=[];S.pass.q.forEach((q,j)=>{const Q=QUESTS[q.i];if(Q.t!==t||!v)return;q.n=Q.max?Math.max(q.n,v):q.n+v;
-  if(q.n>=Q.m){done.push(Q);S.pass.xp+=Q.x;const used=S.pass.q.map(a=>a.i);S.pass.q[j]={i:pick(QUESTS.map((_,i)=>i).filter(i=>!used.includes(i))),n:0}}});return done}
-const passLv=()=>Math.min(PASS.n,Math.floor(S.pass.xp/PASS.step)),extraN=()=>Math.max(0,Math.floor((S.pass.xp-PASS.n*PASS.step)/PASS.extra))-S.pass.extra;
-function claimable(){const o=[];for(let i=0;i<passLv();i++){if(!S.pass.f.includes(i))o.push(['f',i]);if(S.pass.plus&&!S.pass.p.includes(i))o.push(['p',i])}return o}
-const prize=(l,i)=>(l==='f'?PASS.free:PASS.plus)[i];
-function claim(l,i){const r=prize(l,i);S.pass[l].push(i);if(r.c)S.coins+=r.c;if(r.k)S.chests[r.k]+=r.n;if(r.s)S.skins[r.s]=1}
+  if(q.n>=Q.m){done.push(Q);addXp(Q.x);const used=S.pass.q.map(a=>a.i);S.pass.q[j]={i:pick(QUESTS.map((_,i)=>i).filter(i=>!used.includes(i)&&!S.pass.q.some((a,b)=>b!==j&&QUESTS[a.i].t===QUESTS[i].t))),n:0}}});return done}
+const passLv=()=>Math.min(PS().n,Math.floor(SP().xp/PS().step)),extraN=()=>Math.max(0,Math.floor((SP().xp-PS().n*PS().step)/PS().extra))-SP().extra;
+function claimable(){const o=[];for(let i=0;i<passLv();i++){if(!SP().f.includes(i))o.push(['f',i]);if(SP().plus&&!SP().p.includes(i))o.push(['p',i])}return o}
+const prize=(l,i)=>(l==='f'?PS().free:PS().plus)[i];
+function claim(l,i){const r=prize(l,i);SP()[l].push(i);if(r.c)S.coins+=r.c;if(r.k)S.chests[r.k]+=r.n;if(r.s)S.skins[r.s]=1}
 const prizeName=r=>r.c?nf(r.c)+' pièces':r.k?(r.n>1?r.n+' × ':'')+CHESTS[r.k].n:SKINS[r.s].n;
 function passUI(keep){
-  const P=S.pass,lv=passLv(),full=lv>=PASS.n,ex=extraN(),cl=claimable().length,x=$('track').scrollLeft,
-  into=full?(P.xp-PASS.n*PASS.step)%PASS.extra:P.xp%PASS.step,of=full?PASS.extra:PASS.step;
-  $('passTop').innerHTML=`<div class="phero"><img src="${paddle('phenix').url()}" alt=""><div><h3>${full?'Pass terminé !':`Case ${lv} sur ${PASS.n}`}</h3><div class="bar"><i style="width:${into/of*100}%"></i><b>${into} / ${of} jetons</b></div>
-    <p>${full?`Tu gagnes maintenant un coffre en or tous les ${PASS.extra} jetons.`:'Gagne des jetons à chaque match et avec les quêtes. À la case 30 du Pass Plus : le Phénix !'}</p>
-    <div class="row">${P.plus?'<b class="tag" style="background:var(--ball)">Pass Plus activé</b>':`<button class="main" id="plusB" ${S.coins<PASS.price?'disabled':''}>Activer le Pass Plus <span class="coin" style="margin-left:6px">${nf(PASS.price)}</span></button>`}${cl?`<button id="allP">Tout prendre (${cl})</button>`:''}${ex>0?`<button id="exP">Prendre ${ex>1?nf(ex)+' coffres':'le coffre'} en or</button>`:''}</div></div></div>
-  <div class="quests">${P.q.map(q=>{const Q=QUESTS[q.i];return`<div><b>${Q.d}</b><span class="tok">+${Q.x}</span><div class="bar"><i style="width:${q.n/Q.m*100}%"></i><b>${q.n} / ${Q.m}</b></div></div>`}).join('')}</div>`;
+  const P=SP(),lv=passLv(),full=lv>=PS().n,ex=extraN(),cl=claimable().length,x=$('track').scrollLeft,
+  into=full?(P.xp-PS().n*PS().step)%PS().extra:P.xp%PS().step,of=full?PS().extra:PS().step;
+  $('seasons').innerHTML=[1,0].map(i=>`<button class="${i===sea?'':'dark'}" data-sea="${i}" aria-pressed="${i===sea}">${PASSES[i].name}</button>`).join('');$('pass').classList.toggle('s2',sea===1);
+  $('passTop').innerHTML=`<div class="phero"><img src="${paddle(PS().hero).url()}" alt=""><div><h3>${full?'Pass terminé !':`Case ${lv} sur ${PS().n}`}</h3><div class="bar"><i style="width:${into/of*100}%"></i><b>${into} / ${of} jetons</b></div>
+    <p>${full?`Tu gagnes maintenant un coffre en or tous les ${PS().extra} jetons.`:`Gagne des jetons à chaque match et avec les quêtes. À la case ${PS().n} du Pass Plus : ${SKINS[PS().hero].n} !`}</p>
+    <div class="row">${P.plus?'<b class="tag" style="background:var(--ball)">Pass Plus activé</b>':`<button class="main" id="plusB" ${S.coins<PS().price?'disabled':''}>Activer le Pass Plus <span class="coin" style="margin-left:6px">${nf(PS().price)}</span></button>`}${cl?`<button id="allP">Tout prendre (${cl})</button>`:''}${ex>0?`<button id="exP">Prendre ${ex>1?nf(ex)+' coffres':'le coffre'} en or</button>`:''}</div></div></div>
+  <div class="quests">${S.pass.q.map(q=>{const Q=QUESTS[q.i];return`<div><b>${Q.d}</b><span class="tok">+${Q.x}</span><div class="bar"><i style="width:${q.n/Q.m*100}%"></i><b>${q.n} / ${Q.m}</b></div></div>`}).join('')}</div>`;
   const card=(l,i)=>{const r=prize(l,i),got=P[l].includes(i),ok=!got&&i<lv&&(l==='f'||P.plus);return`<button class="pz ${l} ${got?'got':ok?'ok':''} ${r.s?'star':''}" data-l="${l}" data-i="${i}" ${ok?'':'disabled'}>${r.c?'<span class="bigcoin"></span>':r.k?chestSVG(r.k):`<img src="${paddle(r.s).url()}" alt="">`}<span>${prizeName(r)}</span><b>${got?'Pris':ok?'Prendre':l==='p'&&!P.plus&&i<lv?'Pass Plus':''}</b></button>`};
-  $('track').innerHTML=PASS.free.map((_,i)=>`<div class="pc ${i<lv?'on':''}">${card('p',i)}<em>${i+1}</em>${card('f',i)}</div>`).join('');
+  $('track').innerHTML=PS().free.map((_,i)=>`<div class="pc ${i<lv?'on':''}">${card('p',i)}<em>${i+1}</em>${card('f',i)}</div>`).join('');
   const w=$('track').children[1].offsetLeft-$('track').children[0].offsetLeft,first=claimable()[0];$('track').scrollLeft=keep===true?x:Math.max(0,((first?first[1]:lv)-1)*w);
-  if($('plusB'))$('plusB').onclick=()=>{if(S.coins<PASS.price)return;S.coins-=PASS.price;P.plus=1;SFX.fanfare();passUI(true);sync()};
+  if($('plusB'))$('plusB').onclick=()=>{if(S.coins<PS().price)return;S.coins-=PS().price;P.plus=1;SFX.fanfare();passUI(true);sync()};
   if($('allP'))$('allP').onclick=()=>{const L=claimable(),sum={c:0};L.forEach(([l,i])=>{const r=prize(l,i);claim(l,i);if(r.c)sum.c+=r.c;else if(r.k)sum[r.k]=(sum[r.k]||0)+r.n});SFX.reveal(3);
     const sk=L.map(([l,i])=>prize(l,i).s).filter(Boolean);$('open').hidden=false;$('openBox').innerHTML=`<h2>Récompenses du pass</h2>${sk.map(s=>`<div class="reveal" style="background:var(--pass)"><img src="${paddle(s).url()}" alt="" style="width:150px;height:150px"></div><h3>${SKINS[s].n}</h3>`).join('')}<div class="row">${sum.c?`<span class="coin">+${nf(sum.c)}</span>`:''}${Object.keys(sum).filter(k=>k!=='c').map(k=>`<b>${sum[k]} × ${CHESTS[k].n}</b>`).join('')}</div><button class="main" id="okB">Super !</button>`;$('okB').onclick=closeOpen;passUI(true);sync()};
   if($('exP'))$('exP').onclick=()=>{S.chests.or+=ex;P.extra+=ex;SFX.reveal(2);passUI(true);sync()};
@@ -140,11 +144,12 @@ function passUI(keep){
 $('track').onclick=e=>{const c=e.target.closest('.ok');if(!c)return;const l=c.dataset.l,i=+c.dataset.i,r=prize(l,i);claim(l,i);
   if(r.s){SFX.fanfare();$('open').hidden=false;const k=SKINS[r.s];$('openBox').innerHTML=`<div class="reveal" style="background:var(--pass)"><img src="${paddle(r.s).url()}" alt=""></div><h2>${k.n}</h2><p>${POWERS[k.p].n} : ${POWERS[k.p].d.toLowerCase()}.</p><div class="row"><button class="main" id="eqB">Équiper</button><button class="dark" id="okB">Fermer</button></div>`;$('eqB').onclick=()=>{S.eq=r.s;closeOpen()};$('okB').onclick=closeOpen}else SFX.reveal(1);
   passUI(true);sync()};
+$('seasons').onclick=e=>{const d=e.target.dataset.sea;if(d!==undefined){sea=+d;passUI()}};
 $('trL').onclick=()=>$('track').scrollLeft-=$('track').clientWidth*.8;$('trR').onclick=()=>$('track').scrollLeft+=$('track').clientWidth*.8;
 
 // ---------- codes ----------
 $('codeB').onclick=()=>{$('codes').hidden=false;$('codeMsg').textContent='';$('codeI').value='';$('codeI').focus()};$('codeX').onclick=()=>$('codes').hidden=true;
 $('codeF').onsubmit=e=>{e.preventDefault();const k=$('codeI').value.trim().toLowerCase(),c=Object.hasOwn(CODES,k)&&CODES[k],m=$('codeMsg');
   if(!c){m.textContent='Ce code n’existe pas.';SFX.lose();return}if(S.codes[k]){m.textContent='Tu as déjà utilisé ce code.';SFX.lose();return}
-  S.codes[k]=1;S.coins+=c.coins||0;if(c.inf)S.inf=1;if(c.skins)Object.keys(SKINS).forEach(k=>S.skins[k]=1);if(c.pass){S.pass.xp=Math.max(S.pass.xp,PASS.n*PASS.step);S.pass.plus=1}for(const x in c.chests)S.chests[x]+=c.chests[x];m.textContent=`Bravo ! ${c.pass||c.inf||c.skins?"Tu as : ":"+"}${c.t}`;$('codeI').value='';SFX.fanfare();sync()};
+  S.codes[k]=1;S.coins+=c.coins||0;if(c.inf)S.inf=1;if(c.skins)Object.keys(SKINS).forEach(k=>S.skins[k]=1);if(c.pass){S.pass.xp=Math.max(S.pass.xp,PASSES[0].n*PASSES[0].step);S.pass.plus=1}for(const x in c.chests)S.chests[x]+=c.chests[x];m.textContent=`Bravo ! ${c.pass||c.inf||c.skins?"Tu as : ":"+"}${c.t}`;$('codeI').value='';SFX.fanfare();sync()};
 resize();go('home');if(!S.help)$('help').hidden=false;
